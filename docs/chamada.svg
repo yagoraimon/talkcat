@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="Ilustração: chamada com um quadro de transmissão AO VIVO e o botão Assistir transmissão" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="900" height="420" rx="16" fill="#111214"/>
+  <rect width="220" height="420" rx="16" fill="#2B2D31"/>
+  <text x="20" y="40" font-size="16" fill="#949BA4">🔊 Sala de voz</text>
+  <circle cx="40" cy="72" r="13" fill="#5865F2"/><text x="62" y="77" font-size="15" fill="#DBDEE1">Ana</text>
+  <rect x="140" y="63" width="62" height="19" rx="4" fill="#DA373C"/><text x="171" y="77" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">AO VIVO</text>
+  <circle cx="40" cy="108" r="13" fill="#248046"/><text x="62" y="113" font-size="15" fill="#DBDEE1">Bruno</text>
+  <rect x="244" y="60" width="310" height="175" rx="10" fill="#23303F"/>
+  <circle cx="399" cy="147" r="34" fill="#248046"/><text x="258" y="222" font-size="14" fill="#fff">Bruno</text>
+  <rect x="570" y="60" width="310" height="175" rx="10" fill="#1C1D22"/>
+  <rect x="815" y="70" width="55" height="19" rx="4" fill="#DA373C"/><text x="842" y="84" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">AO VIVO</text>
+  <rect x="638" y="128" width="174" height="38" rx="8" fill="#000" opacity="0.8"/><text x="725" y="152" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Assistir transmissão</text>
+  <text x="584" y="222" font-size="14" fill="#fff">Ana</text>
+  <g fill="#2B2D31"><rect x="410" y="340" width="60" height="44" rx="8"/><rect x="482" y="340" width="60" height="44" rx="8"/><rect x="554" y="340" width="60" height="44" rx="8"/></g>
+  <rect x="626" y="340" width="60" height="44" rx="8" fill="#DA373C"/>
+  <g fill="none" stroke="#DBDEE1" stroke-width="2"><rect x="428" y="353" width="18" height="18" rx="4"/><path d="M448 358 l8 -5 v18 l-8 -5"/><rect x="498" y="352" width="28" height="18" rx="3"/><path d="M505 376 h14"/></g>
+</svg>
