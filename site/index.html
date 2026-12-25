@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalkCat: Discord com lives entre amigos</title>
+<meta name="description" content="Um Discord alternativo em que a sua tela e a sua câmera vão direto para a turma. Baixe para Windows, Linux ou macOS.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+</head>
+<body class="loading">
+<noscript><style>.loader { display: none; }</style></noscript>
+<div class="loader" role="status" aria-label="Carregando o TalkCat">
+  <svg class="curtain" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100V101H0Z"/><path d="M0 0H100V101H0Z"/></svg>
+  <div class="tank" aria-hidden="true">
+    <div class="glass"><div class="liquid"></div></div>
+    <svg viewBox="0 0 512 512"><path d="M116 226L132 292L164 260ZM396 226L380 292L348 260Z" fill="#E8697A"/>
+      <g class="eyes"><circle cx="190" cy="352" r="42" fill="#FFF8EF"/><circle cx="322" cy="352" r="42" fill="#FFF8EF"/><g class="pupils"><circle cx="197" cy="356" r="22" fill="#17131C"/><circle cx="315" cy="356" r="22" fill="#17131C"/><circle cx="206" cy="346" r="8" fill="#FFF8EF"/><circle cx="324" cy="346" r="8" fill="#FFF8EF"/></g></g>
+      <path d="M244 398H268L256 411Z" fill="#E8697A"/><path d="M232 420Q244 434 256 418Q268 434 280 420" fill="none" stroke="#FFF8EF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="hat"><path d="M148 254Q212 150 272 66Q300 30 356 48Q330 60 326 86Q344 172 372 254Q260 224 148 254Z" fill="#4C6FE0"/><path d="M120 262Q256 206 396 262Q406 280 386 286Q256 244 130 286Q110 280 120 262Z" fill="#3652B8"/><path class="stars" d="M262 126A34 34 0 1 0 300 172A27 27 0 1 1 262 126ZM308 108l6 14 14 6-14 6-6 14-6-14-14-6 14-6ZM218 188l5 11 11 5-11 5-5 11-5-11-11-5 11-5ZM330 200l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#FFD84D"/></g>
+    </svg>
+  </div>
+  <p class="count" aria-hidden="true">0%</p>
+</div>
+<div class="ambience" aria-hidden="true"></div>
+<main class="hero">
+  <canvas id="background" aria-hidden="true"></canvas>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div class="board">
+    <svg class="logo" viewBox="0 0 512 512" aria-hidden="true">
+      <rect width="512" height="512" rx="112" fill="#FF8C94"/><path d="M92 190L112 302Q92 340 96 378Q108 470 256 470Q404 470 416 378Q420 340 400 302L420 190Q372 208 340 250Q300 232 256 232Q212 232 172 250Q140 208 92 190Z" fill="#17131C"/><path d="M116 226L132 292L164 260ZM396 226L380 292L348 260Z" fill="#E8697A"/>
+      <g class="eyes"><circle cx="190" cy="352" r="42" fill="#FFF8EF"/><circle cx="322" cy="352" r="42" fill="#FFF8EF"/><g class="pupils"><circle cx="197" cy="356" r="22" fill="#17131C"/><circle cx="315" cy="356" r="22" fill="#17131C"/><circle cx="206" cy="346" r="8" fill="#FFF8EF"/><circle cx="324" cy="346" r="8" fill="#FFF8EF"/></g></g>
+      <path d="M244 398H268L256 411Z" fill="#E8697A"/><path d="M232 420Q244 434 256 418Q268 434 280 420" fill="none" stroke="#FFF8EF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="hat"><path d="M148 254Q212 150 272 66Q300 30 356 48Q330 60 326 86Q344 172 372 254Q260 224 148 254Z" fill="#4C6FE0"/><path d="M120 262Q256 206 396 262Q406 280 386 286Q256 244 130 286Q110 280 120 262Z" fill="#3652B8"/><path class="stars" d="M262 126A34 34 0 1 0 300 172A27 27 0 1 1 262 126ZM308 108l6 14 14 6-14 6-6 14-6-14-14-6 14-6ZM218 188l5 11 11 5-11 5-5 11-5-11-11-5 11-5ZM330 200l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#FFD84D"/></g>
+    </svg>
+    <a class="repo" href="https://github.com/yagoraimon/talkcat">
+      <svg class="mark" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.7 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 16 8c0-4.4-3.6-8-8-8z"/></svg>
+      GitHub
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg>
+    </a>
+
+    <h1 aria-label="TalkCat">
+      <svg viewBox="0 -900 3100 1000" aria-hidden="true">
+        <defs><mask id="ink0" maskUnits="userSpaceOnUse" x="66" y="-783" width="561" height="861"><path d="M160 -590Q280 -670 530 -670" stroke-width="250" pathLength="1" style="--at:0.00s;--for:0.26s"/><path d="M340 -600L205 -100L145 -20" stroke-width="270" pathLength="1" style="--at:0.19s;--for:0.26s"/></mask><mask id="ink1" maskUnits="userSpaceOnUse" x="440" y="-487" width="526" height="533"><path d="M850 -390C700 -400 520 -290 512 -110C505 0 640 0 710 -20C800 -60 800 -280 880 -340L850 -60" stroke-width="250" pathLength="1" style="--at:0.37s;--for:0.5s"/></mask><mask id="ink2" maskUnits="userSpaceOnUse" x="903" y="-809" width="431" height="883"><path d="M1250 -720Q1130 -420 1000 -30" stroke-width="290" pathLength="1" style="--at:0.73s;--for:0.28s"/></mask><mask id="ink3" maskUnits="userSpaceOnUse" x="1133" y="-816" width="520" height="896"><path d="M1430 -700L1205 -20" stroke-width="300" pathLength="1" style="--at:0.94s;--for:0.28s"/><path d="M1550 -310Q1400 -240 1340 -170L1470 -40" stroke-width="230" pathLength="1" style="--at:1.14s;--for:0.3s"/></mask><mask id="ink4" maskUnits="userSpaceOnUse" x="1582" y="-764" width="650" height="823"><path d="M2105 -500Q2140 -650 2030 -650C1850 -650 1690 -400 1690 -190C1690 -20 1800 -30 1850 -40Q1930 -60 1970 -90" stroke-width="270" pathLength="1" style="--at:1.35s;--for:0.5s"/></mask><mask id="ink5" maskUnits="userSpaceOnUse" x="2079" y="-487" width="526" height="533"><path d="M2489 -390C2339 -400 2159 -290 2151 -110C2144 0 2279 0 2349 -20C2439 -60 2439 -280 2519 -340L2489 -60" stroke-width="250" pathLength="1" style="--at:1.71s;--for:0.5s"/></mask><mask id="ink6" maskUnits="userSpaceOnUse" x="2567" y="-825" width="506" height="908"><path d="M2920 -710Q2790 -330 2680 -30" stroke-width="270" pathLength="1" style="--at:2.07s;--for:0.28s"/><path d="M2660 -400L2980 -480" stroke-width="210" pathLength="1" style="--at:2.28s;--for:0.2s"/></mask></defs>
+        <path mask="url(#ink0)" d="M349-256Q321-178 293-106Q265-34 247 4Q228 41 214 55Q200 69 186 74Q171 79 157 78Q142 77 127 76Q43 63 75-45Q96-131 109-185Q122-240 131-275Q139-311 145-334Q151-358 158-381Q165-404 176-433Q186-462 203-510Q165-505 135-518Q91-537 99-600Q103-629 130-654Q144-667 163-682Q202-713 318-748Q438-784 524-782Q547-786 572-776Q596-767 611-751Q626-735 627-716Q627-697 602-682Q590-674 585-655Q580-637 574-616Q568-596 557-579Q545-562 520-559Q507-552 484-549Q460-546 453-544Q445-543 444-539Q426-486 401-410Q376-335 349-256M213-520L213-521Q211-521 211-520Q211-520 213-520"/>
+        <path mask="url(#ink1)" d="M900-429L904-428Q906-428 906-427Q932-437 949-412Q960-395 966-360Q968-312 956-227Q933-55 931-22Q933 13 888 26Q849 38 810 25Q769 11 776-18Q768-3 760 4Q752 10 729 22Q705 33 662 41Q619 48 576 45Q533 41 498 24Q462 6 450-31Q427-103 456-214Q476-287 528-343Q588-407 664-449Q721-480 774-486Q792-488 806-485Q819-482 835-479Q850-476 864-470Q900-455 900-429M715-164Q722-178 727-199Q731-220 739-245Q658-212 615-164Q568-111 621-91Q667-79 688-106Q697-118 704-136Q711-154 721-173Q718-168 715-164"/>
+        <path mask="url(#ink2)" d="M1115-39Q1108-18 1100-2Q1092 14 1076 28Q1060 42 1038 55Q1016 67 996 72Q950 82 948 45Q945 35 936 34Q926 32 918 28Q897 19 906-21Q922-76 941-154Q960-233 990-327Q1061-555 1166-738Q1173-747 1182-761Q1191-776 1205-788Q1240-820 1291-803Q1290-790 1297-779Q1304-769 1313-758Q1336-732 1334-711Q1228-460 1143-150Q1133-114 1127-87Q1121-60 1115-39"/>
+        <path mask="url(#ink3)" d="M1349-785Q1371-812 1402-815Q1433-818 1462-805Q1491-793 1512-767Q1532-742 1534-711L1525-682Q1536-669 1545-661Q1553-653 1554-636Q1560-622 1504-525Q1481-485 1456-441Q1430-398 1414-364Q1426-367 1438-369Q1450-371 1462-374Q1536-393 1562-393Q1588-394 1605-388Q1651-370 1653-332Q1639-299 1548-240Q1527-227 1514-218L1427-156Q1420-145 1417-135L1417-134Q1419-129 1443-120Q1466-111 1483-104Q1523-86 1554-55Q1564-44 1567-22Q1570-1 1561 17Q1551 35 1527 43Q1503 51 1460 36Q1397 8 1311-89Q1301-54 1292-20Q1282 13 1271 48Q1256 82 1201 80Q1179 80 1162 71Q1144 62 1141 47Q1133 25 1133 15Q1133 4 1138-10Q1161-68 1167-102Q1173-137 1175-143Q1147-161 1142-200Q1136-238 1160-268Q1192-280 1206-286Q1212-324 1226-368Q1251-447 1265-505Q1278-563 1304-636Q1329-710 1349-785"/>
+        <path mask="url(#ink4)" class="cat" d="M2017-498Q2017-528 1996-528Q1988-528 1977-524Q1966-520 1956-517Q1919-497 1899-473Q1878-450 1857-421Q1836-392 1821-359Q1806-326 1798-297Q1769-190 1820-153Q1841-138 1865-138Q1888-139 1903-148Q1917-157 1931-165Q1945-173 1964-176Q1982-180 2010-171Q2037-163 2039-149Q2041-135 2039-120Q2037-105 2039-93Q2040-81 2060-78Q2079-54 2036-20Q2025-11 2015-3Q1929 52 1832 58Q1771 62 1702 36Q1599-3 1586-139Q1569-265 1618-400Q1659-514 1742-611Q1817-700 1890-727Q1977-772 2078-762Q2185-748 2218-671Q2251-594 2207-486Q2192-448 2150-426Q2114-406 2072-406Q2030-406 2018-432Q2006-459 2017-498"/>
+        <path mask="url(#ink5)" class="cat" d="M2539-429L2543-428Q2545-428 2545-427Q2571-437 2588-412Q2599-395 2605-360Q2607-312 2595-227Q2572-55 2570-22Q2572 13 2527 26Q2488 38 2449 25Q2408 11 2415-18Q2407-3 2399 4Q2391 10 2368 22Q2344 33 2301 41Q2258 48 2215 45Q2172 41 2137 24Q2101 6 2089-31Q2066-103 2095-214Q2115-287 2167-343Q2227-407 2303-449Q2360-480 2413-486Q2431-488 2445-485Q2458-482 2474-479Q2489-476 2503-470Q2539-455 2539-429M2354-164Q2361-178 2366-199Q2370-220 2378-245Q2297-212 2254-164Q2207-111 2260-91Q2306-79 2327-106Q2336-118 2343-136Q2350-154 2360-173Q2357-168 2354-164"/>
+        <path mask="url(#ink6)" class="cat" d="M2828-748L2829-752L2838-761Q2849-787 2862-792Q2869-794 2880-797Q2891-800 2909-812Q2916-826 2938-824Q2960-823 2982-810Q3003-798 3017-776Q3030-754 3023-730Q3016-707 3012-695Q3007-684 3003-674Q2998-664 2992-651Q2985-639 2975-618L2942-549Q2937-536 2934-534Q2930-532 2927-527Q2936-529 2942-530Q2948-531 2954-532Q2968-534 2986-536Q2997-534 3005-534L3019-534Q3031-534 3048-527Q3065-521 3070-505Q3075-489 3071-472Q3067-456 3055-442Q3043-428 3024-427Q2937-403 2900-401L2894-394L2894-393Q2884-369 2873-332Q2861-296 2848-253Q2834-211 2820-165Q2806-120 2791-78Q2743 63 2721 75Q2713 79 2705 81Q2696 82 2695 83Q2660 81 2637 69Q2614 57 2606 46Q2598 35 2602 21Q2621-153 2678-360Q2658-360 2650-356Q2635-348 2614-347L2613-347Q2597-348 2584-362Q2571-376 2568-394Q2565-412 2574-431Q2583-450 2610-461Q2642-470 2657-476Q2686-488 2706-493Q2725-498 2728-499Q2730-501 2731-502Q2734-504 2746-504Q2752-533 2758-563Q2764-593 2773-624Q2793-696 2828-748"/>
+      </svg>
+    </h1>
+
+    <button id="cat" class="spot" type="button" aria-label="Gato do TalkCat com chapéu de mago. Clique para ele pular."><img src="icon.svg" alt=""></button>
+    <div class="spot float live" data-piece="live" data-tilt="0.14" aria-hidden="true"></div>
+    <div class="spot float camera" data-piece="camera" data-tilt="-0.16" aria-hidden="true"></div>
+    <div class="spot float screen" data-piece="screen" data-tilt="0.1" aria-hidden="true"></div>
+    <div class="spot float moon" data-piece="moon" data-tilt="-0.1" aria-hidden="true"></div>
+
+    <p class="desc">Um Discord alternativo em que a sua tela e a sua câmera vão direto para a turma.<br><strong>Sem servidor de vídeo no meio</strong>, de graça e com código aberto.</p>
+
+    <div class="cta">
+      <a id="primary" class="primary" href="https://github.com/yagoraimon/talkcat/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        <span>Baixar o TalkCat</span>
+      </a>
+      <p id="hint" class="hint" aria-live="polite"></p>
+      <nav class="downloads" aria-label="Todas as versões">
+        <a data-asset="windows" href="https://github.com/yagoraimon/talkcat/releases/latest">Windows <small>.exe</small></a>
+        <a data-asset="mac" href="https://github.com/yagoraimon/talkcat/releases/latest">macOS <small>.dmg</small></a>
+        <a data-asset="appimage" href="https://github.com/yagoraimon/talkcat/releases/latest">Linux <small>.AppImage</small></a>
+        <a data-asset="deb" href="https://github.com/yagoraimon/talkcat/releases/latest">Debian e Ubuntu <small>.deb</small></a>
+      </nav>
+    </div>
+
+    <p class="warn"><strong>Atenção:</strong> Clientes modificados são contra os Termos de Serviço do Discord e a sua conta pode ser suspensa.<br>Sem ligação com o Discord.</p>
+  </div>
+</main>
+
+<script type="module" src="main.js"></script>
+<script type="module" src="loader.js" onerror="document.body.className = ''; document.querySelector('.loader').remove()"></script>
+</body>
+</html>

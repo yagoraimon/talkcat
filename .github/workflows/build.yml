@@ -35,6 +35,7 @@ jobs:
               with:
                   node-version: 24
             - run: node tests/view.test.mjs
+            - run: node tests/platform.test.mjs
             - run: node scripts/build-vencord.mjs
             - run: pnpm install --frozen-lockfile
               working-directory: vesktop

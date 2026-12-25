@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#FF8C94"/>
+  <!-- head and ears -->
+  <path d="M92 190 L112 302 Q92 340 96 378 Q108 470 256 470 Q404 470 416 378 Q420 340 400 302 L420 190 Q372 208 340 250 Q300 232 256 232 Q212 232 172 250 Q140 208 92 190 Z" fill="#17131C"/>
+  <path d="M116 226 L132 292 L164 260 Z M396 226 L380 292 L348 260 Z" fill="#E8697A"/>
+  <!-- eyes -->
+  <circle cx="190" cy="352" r="42" fill="#FFF8EF"/>
+  <circle cx="322" cy="352" r="42" fill="#FFF8EF"/>
+  <circle cx="197" cy="356" r="22" fill="#17131C"/>
+  <circle cx="315" cy="356" r="22" fill="#17131C"/>
+  <circle cx="206" cy="346" r="8" fill="#FFF8EF"/>
+  <circle cx="324" cy="346" r="8" fill="#FFF8EF"/>
+  <!-- nose and mouth -->
+  <path d="M244 398 H268 L256 411 Z" fill="#E8697A"/>
+  <path d="M232 420 Q244 434 256 418 Q268 434 280 420" fill="none" stroke="#FFF8EF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- wizard hat -->
+  <path d="M148 254 Q212 150 272 66 Q300 30 356 48 Q330 60 326 86 Q344 172 372 254 Q260 224 148 254 Z" fill="#4C6FE0"/>
+  <path d="M120 262 Q256 206 396 262 Q406 280 386 286 Q256 244 130 286 Q110 280 120 262 Z" fill="#3652B8"/>
+  <!-- moon and stars -->
+  <path d="M262 126 A34 34 0 1 0 300 172 A27 27 0 1 1 262 126 Z" fill="#FFD84D"/>
+  <path d="M308 108 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 Z M218 188 l5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5 Z M330 200 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 Z" fill="#FFD84D"/>
+</svg>
