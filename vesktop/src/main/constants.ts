@@ -6,7 +6,7 @@
 
 import { existsSync, mkdirSync, rmSync } from "fs";
 import { tmpdir, userInfo } from "os";
-import { dirname, join } from "path";
+import { basename, dirname, join } from "path";
 
 import { app } from "electron";
 
@@ -17,7 +17,7 @@ const vesktopDir = dirname(process.execPath);
 export const PORTABLE =
     process.platform === "win32" &&
     !process.execPath.toLowerCase().endsWith("electron.exe") &&
-    !existsSync(join(vesktopDir, "Uninstall Vesktop.exe"));
+    !existsSync(join(vesktopDir, `Uninstall ${basename(process.execPath)}`));
 
 export const DATA_DIR =
     process.env.VENCORD_USER_DATA_DIR || (PORTABLE ? join(vesktopDir, "Data") : join(app.getPath("userData")));

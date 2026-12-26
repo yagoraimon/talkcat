@@ -1,6 +1,6 @@
 {
     "name": "talkcat",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "private": true,
     "description": "TalkCat: Discord client with private P2P lives",
     "keywords": [],
@@ -78,6 +78,10 @@
         "beforePack": "scripts/build/beforePack.mjs",
         "afterPack": "scripts/build/afterPack.mjs",
         "npmRebuild": false,
+        "electronLanguages": [
+            "pt-BR",
+            "en-US"
+        ],
         "toolsets": {
             "appimage": "1.0.3"
         },
