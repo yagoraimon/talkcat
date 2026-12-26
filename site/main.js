@@ -9,10 +9,15 @@ if (match) {
     match.classList.add("match");
     primary.querySelector("span").textContent = `Baixar para ${{ windows: "Windows", mac: "macOS", linux: "Linux" }[os]}`;
 }
-if (os === "mobile") document.getElementById("hint").textContent = "O TalkCat é para computador. Abra esta página no seu PC.";
+if (os === "mobile") {
+    primary.remove();
+    document.querySelector(".downloads").remove();
+    document.querySelector(".warn").remove(); // about installing, which a phone cannot do
+    document.getElementById("hint").textContent = "Disponível só para PC\nWindows, macOS e Linux";
+}
 
 // Direct links to the latest release; if the request fails the buttons keep pointing to the releases page.
-fetch("https://api.github.com/repos/yagoraimon/talkcat/releases/latest")
+if (os !== "mobile") fetch("https://api.github.com/repos/yagoraimon/talkcat/releases/latest")
     .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
     .then(release => {
         const urls = assetUrls(release.assets);
