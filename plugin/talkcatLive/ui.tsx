@@ -93,9 +93,10 @@ function ScreenTile({ tile, width }: { tile: Tile; width: number; }) {
     const watch = live.watches.get(key);
     const playing = mine || !!watch?.stream;
     React.useEffect(() => {
+        if (mine || !playing) return; // only the stats text needs it
         const t = setInterval(tick, 2000);
         return () => clearInterval(t);
-    }, []);
+    }, [mine, playing]);
 
     const full = () => void box.current?.requestFullscreen?.();
     const start = () => { live.unwatch(tile.sid, "screen"); live.watch(tile.sid, "screen"); };

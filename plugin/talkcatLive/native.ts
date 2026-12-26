@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { IpcMainInvokeEvent, WebContents } from "electron";
+import { app, BrowserWindow, IpcMainInvokeEvent, WebContents } from "electron";
 import { connect as netConnect, Socket } from "net";
 import { connect as tlsConnect } from "tls";
 
@@ -25,6 +25,8 @@ let links: Link[] = [];
 let topic = "";
 let sender: WebContents | null = null;
 let stopped = true;
+let tracking = false;
+let shown: boolean | null = null;
 
 function str(s: string) {
     const b = Buffer.from(s, "utf8");
@@ -61,6 +63,28 @@ function notify() {
 function run(js: string) {
     if (!sender || sender.isDestroyed()) return;
     sender.executeJavaScript(js, true).catch(() => { });
+}
+
+// The page can't tell by itself: with backgroundThrottling off, document.visibilityState stays "visible" while minimized
+function reportShown() {
+    const now = BrowserWindow.getAllWindows().some(w => w.isVisible() && !w.isMinimized());
+    if (now === shown) return;
+    shown = now;
+    run(`Vencord.Plugins.plugins.TalkcatLive.onShown(${now})`);
+}
+
+function trackWindow(w: BrowserWindow) {
+    for (const e of ["minimize", "restore", "hide", "show", "focus", "closed"]) w.on(e as "show", () => setImmediate(reportShown));
+}
+
+function trackWindows() {
+    if (!tracking) {
+        tracking = true;
+        BrowserWindow.getAllWindows().forEach(trackWindow);
+        app.on("browser-window-created", (_, w) => trackWindow(w));
+    }
+    shown = null;
+    reportShown();
 }
 
 function teardown(l: Link) {
@@ -154,6 +178,7 @@ export function start(event: IpcMainInvokeEvent, brokers: string[], t: string) {
     links = brokers.filter(u => parseBroker(u)).map(url => ({ url, sock: null, connected: false, buf: Buffer.alloc(0), retry: null, ping: null, delay: 2000 }));
     links.forEach(open);
     notify();
+    trackWindows();
 }
 
 export function stop() {

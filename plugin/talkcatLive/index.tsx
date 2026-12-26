@@ -366,11 +366,15 @@ export default definePlugin({
         renderOverlay();
         statsTimer = setInterval(async () => {
             for (const k of [...statsText.keys()]) if (!live.watches.has(k)) statsText.delete(k);
-            for (const w of live.watches.values()) if (w.stream) statsText.set(w.key, await live.viewerStats(w.key).catch(() => ""));
+            const playing = [...live.watches.values()].filter(w => w.stream);
+            if (!playing.length) return;
+            for (const w of playing) statsText.set(w.key, await live.viewerStats(w.key).catch(() => ""));
             renderOverlay();
         }, 2000);
         addMemberListDecorator("TalkcatLive", props => <Decorator user={props.user} />, "guilds");
         stopCamSync = startCamSync();
+        document.addEventListener("enterpictureinpicture", live.updateAway);
+        document.addEventListener("leavepictureinpicture", live.updateAway);
         this.reconfigure();
     },
 
@@ -378,6 +382,8 @@ export default definePlugin({
         removeMemberListDecorator("TalkcatLive");
         unsub?.();
         stopCamSync?.();
+        document.removeEventListener("enterpictureinpicture", live.updateAway);
+        document.removeEventListener("leavepictureinpicture", live.updateAway);
         clearInterval(statsTimer);
         live.shutdown();
         root?.remove();
@@ -392,5 +398,6 @@ export default definePlugin({
 
     live,
     onSignal: live.onSignal,
+    onShown: live.onShown,
     onTransport: live.onTransport
 });

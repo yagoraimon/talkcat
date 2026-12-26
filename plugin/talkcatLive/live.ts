@@ -6,7 +6,7 @@
 import { UserStore } from "@webpack/common";
 
 import { settings } from "./settings";
-import { maxKbps, needsRewatch, validThumb } from "./view";
+import { maxKbps, needsRewatch, samePresence, validThumb } from "./view";
 
 export type Kind = "screen" | "cam";
 type Native = {
@@ -15,7 +15,7 @@ type Native = {
     publish(payloadB64: string): Promise<boolean>;
 };
 
-export interface Peer { sid: string; uid: string; name: string; screen: boolean; cam: boolean; seen: number; screenSince?: number; camSince?: number; }
+export interface Peer { sid: string; uid: string; name: string; screen: boolean; cam: boolean; seen: number; away?: boolean; screenSince?: number; camSince?: number; }
 export interface Watch { key: string; sid: string; kind: Kind; stream: MediaStream | null; state: string; }
 
 const PEER_TTL = 45_000;
@@ -29,7 +29,6 @@ export const local: Record<Kind, MediaStream | null> = { screen: null, cam: null
 export const thumbs = new Map<string, string>(); // streamer sid -> JPEG data URL
 const THUMB_EVERY = 60_000;
 let thumbTimer: ReturnType<typeof setInterval> | undefined;
-let thumbVideo: HTMLVideoElement | null = null;
 export const transport = { up: 0, total: 0, ready: false, error: "" };
 
 let native: Native;
@@ -37,6 +36,8 @@ let key: CryptoKey | null = null;
 let topicBytes = new Uint8Array();
 let presenceTimer: ReturnType<typeof setInterval> | undefined;
 let configureToken = 0;
+let shown = true; // any app window on screen
+let away = false;
 const seen = new Map<string, number>();
 const out = new Map<string, { pc: RTCPeerConnection; pending: RTCIceCandidateInit[]; }>(); // streamer side, key kind:viewerSid
 const inn = new Map<string, { pc: RTCPeerConnection; pending: RTCIceCandidateInit[]; }>(); // viewer side, key kind:streamerSid
@@ -125,14 +126,29 @@ export function onTransport(up: number, total: number) {
 
 function announce() {
     const { uid, name } = me();
-    send("presence", { uid, name, screen: !!local.screen, cam: !!local.cam });
+    send("presence", { uid, name, screen: !!local.screen, cam: !!local.cam, away });
+}
+
+export function onShown(value: boolean) {
+    shown = value;
+    updateAway();
+}
+
+// a video in picture-in-picture is still being watched with the app minimized
+export function updateAway() {
+    const now = !shown && !document.pictureInPictureElement;
+    if (now === away) return;
+    away = now;
+    announce();
 }
 
 function tick() {
     announce();
     const now = Date.now();
+    let gone = false;
     for (const [s, p] of peers) {
         if (now - p.seen > PEER_TTL) {
+            gone = true;
             peers.delete(s);
             thumbs.delete(s);
             closeWatchesOf(s);
@@ -141,7 +157,7 @@ function tick() {
     // one lost message must not leave a camera dead for the whole call
     for (const w of [...watches.values()]) if (w.kind === "cam" && needsRewatch(w)) watch(w.sid, w.kind);
     for (const [id, t] of seen) if (now - t > MAX_SKEW * 2) seen.delete(id);
-    changed();
+    if (gone) changed();
 }
 
 export async function onSignal(payloadB64: string) {
@@ -164,14 +180,19 @@ function handle(m: any) {
     switch (m.type) {
         case "presence": {
             const prev = peers.get(m.from);
-            const first = !prev;
-            peers.set(m.from, { sid: m.from, uid: String(m.uid ?? ""), name: String(m.name ?? "?").slice(0, 64), screen: !!m.screen, cam: !!m.cam, seen: Date.now(), screenSince: m.screen ? prev?.screenSince ?? Date.now() : undefined, camSince: m.cam ? prev?.camSince ?? Date.now() : undefined });
-            if (first) { announce(); sendThumb(); }
+            const next: Peer = { sid: m.from, uid: String(m.uid ?? ""), name: String(m.name ?? "?").slice(0, 64), screen: !!m.screen, cam: !!m.cam, seen: Date.now(), away: !!m.away, screenSince: m.screen ? prev?.screenSince ?? Date.now() : undefined, camSince: m.cam ? prev?.camSince ?? Date.now() : undefined };
+            peers.set(m.from, next);
+            if (!prev) {
+                announce();
+                const img = thumbs.get(sid);
+                if (img) send("thumb", { img });
+            }
+            syncPause(m.from);
             if (!m.screen) thumbs.delete(m.from);
             for (const w of [...watches.values()]) {
                 if (w.sid === m.from && !m[w.kind === "screen" ? "screen" : "cam"]) unwatch(w.sid, w.kind, false);
             }
-            changed();
+            if (!samePresence(prev, next)) changed();
             break;
         }
         case "thumb": {
@@ -207,22 +228,32 @@ export async function startKind(kind: Kind) {
     stream.getVideoTracks()[0]?.addEventListener("ended", () => stopKind(kind));
     local[kind] = stream;
     announce();
-    if (kind === "screen") startThumbs(stream);
+    if (kind === "screen") {
+        sendThumb();
+        thumbTimer = setInterval(sendThumb, THUMB_EVERY);
+    }
     changed();
 }
 
-function startThumbs(stream: MediaStream) {
-    thumbVideo = document.createElement("video");
-    thumbVideo.muted = true;
-    thumbVideo.srcObject = stream;
-    thumbVideo.onloadeddata = sendThumb;
-    thumbVideo.play().catch(() => { });
-    thumbTimer = setInterval(sendThumb, THUMB_EVERY);
+// plays the stream only until the first frame: a preview left running costs CPU for the whole live
+async function sendThumb() {
+    const stream = local.screen;
+    if (!stream) return;
+    const v = document.createElement("video");
+    v.muted = true;
+    v.srcObject = stream;
+    // a captured window that is minimized may never give a frame
+    const timeout = setTimeout(() => { v.srcObject = null; }, 5000);
+    try {
+        await v.play();
+        if (local.screen === stream && v.videoWidth) shareThumb(v);
+    } catch { } finally {
+        clearTimeout(timeout);
+        v.srcObject = null;
+    }
 }
 
-function sendThumb() {
-    const v = thumbVideo;
-    if (!v?.videoWidth) return;
+function shareThumb(v: HTMLVideoElement) {
     const canvas = document.createElement("canvas");
     canvas.width = 320;
     canvas.height = Math.round(320 * v.videoHeight / v.videoWidth);
@@ -240,7 +271,6 @@ export function stopKind(kind: Kind) {
     local[kind] = null;
     if (kind === "screen") {
         clearInterval(thumbTimer);
-        thumbVideo = null;
         thumbs.delete(sid);
     }
     for (const k of [...out.keys()]) if (k.startsWith(kind + ":")) closeOut(k, true);
@@ -341,6 +371,23 @@ async function onAnswer(m: any) {
     if (!c) return;
     await c.pc.setRemoteDescription({ type: "answer", sdp: withBitrateHints(String(m.sdp), maxKbps(m.kind, settings.store.bitrateKbps)) });
     for (const x of c.pending.splice(0)) await c.pc.addIceCandidate(x).catch(() => { });
+    syncPause(m.from);
+}
+
+// Stops encoding and sending video to a viewer whose app is minimized; audio goes on.
+// Runs again on every presence, so a lost message or failed attempt heals itself.
+function syncPause(viewer: string) {
+    const active = !peers.get(viewer)?.away;
+    for (const [k, c] of out) {
+        if (!k.endsWith(":" + viewer)) continue;
+        for (const s of c.pc.getSenders()) {
+            const p = s.getParameters();
+            if (s.track?.kind !== "video" || !p.encodings?.length || p.encodings[0].active === active) continue;
+            p.encodings[0].active = active;
+            // the viewer may have come back while this was being applied
+            s.setParameters(p).then(() => syncPause(viewer), () => { });
+        }
+    }
 }
 
 function closeOut(k: string, notify = true) {
@@ -409,7 +456,6 @@ function closeIn(k: string, notify = true, drop = true) {
         if (notify) send("bye", { to: w.sid, kind: w.kind, role: "viewer" });
         if (notify || w.state === "ao vivo") watches.delete(k);
     }
-    changed();
 }
 
 const lastIn = new Map<string, { bytes: number; t: number; }>();

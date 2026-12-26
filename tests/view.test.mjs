@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { autoCams, floatingKeys, leftCall, maxKbps, needsRewatch, tilesFor, validThumb } from "../plugin/talkcatLive/view.ts";
+import { autoCams, floatingKeys, leftCall, maxKbps, needsRewatch, samePresence, tilesFor, validThumb } from "../plugin/talkcatLive/view.ts";
 
 const peer = (sid, uid, seen, screen = true, cam = false) => ({ sid, uid, name: uid, screen, cam, seen });
 
@@ -34,4 +34,11 @@ assert.equal(leftCall("a", "b"), true);
 assert.equal(leftCall("a", "a"), false);
 assert.equal(leftCall(undefined, "a"), false);
 assert.equal(leftCall(undefined, undefined), false);
+// heartbeats that change nothing on screen must not redraw it
+{
+    const p = peer("a", "1", 1);
+    assert.equal(samePresence(p, { ...p, seen: 99, away: true }), true);
+    assert.equal(samePresence(undefined, p), false);
+    for (const diff of [{ uid: "2" }, { name: "x" }, { screen: false }, { cam: true }]) assert.equal(samePresence(p, { ...p, ...diff }), false);
+}
 console.log("ok");

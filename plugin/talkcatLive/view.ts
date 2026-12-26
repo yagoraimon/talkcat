@@ -39,5 +39,8 @@ export const maxKbps = (kind: Kind, configured: number) => Math.max(300, kind ==
 
 export const leftCall = (before: string | null | undefined, now: string | null | undefined) => !!before && before !== now;
 
+export const samePresence = (a: Peer | undefined, b: Peer) =>
+    !!a && a.uid === b.uid && a.name === b.name && a.screen === b.screen && a.cam === b.cam;
+
 export const validThumb = (v: unknown): v is string =>
     typeof v === "string" && v.length <= 60_000 && v.startsWith("data:image/jpeg;base64,");
